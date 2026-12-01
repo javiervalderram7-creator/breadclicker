@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Panadería Clicker</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eaf2f0;--ink:#14302b;--muted:#4f6d67;--surface:#fff;--line:#c5d9d4;--accent:#e0a526;--sh:#a87708;--ok:#1f7a5c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1f1c;--ink:#e6f0ed;--muted:#92b0a9;--surface:#172b27;--line:#27433d;--ok:#5fd0a6}}
+:root[data-theme="dark"]{--bg:#0f1f1c;--ink:#e6f0ed;--muted:#92b0a9;--surface:#172b27;--line:#27433d;--ok:#5fd0a6}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:16px}
+@media(min-width:800px){main{grid-template-columns:2fr 3fr;align-items:start}header{grid-column:1/-1}}
+h1{margin:0;font-size:1.7rem}h2{font-size:1.1rem;margin:16px 0 6px}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:16px}
+.muted,small{color:var(--muted)}
+.stage{text-align:center;position:relative;overflow:hidden;background:var(--surface);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 28%,var(--surface)),var(--surface) 75%)}
+#wn{margin:0 0 8px;font-weight:600}
+.score{font-size:2.6rem;font-weight:700;line-height:1}
+.rate{margin:6px 0 14px}
+#pan{width:min(230px,65vw);aspect-ratio:1;border-radius:50%;border:0;background:var(--accent);font-size:6rem;line-height:1;cursor:pointer;box-shadow:0 8px 0 var(--sh);transition:transform .08s,box-shadow .08s}
+#pan:active{transform:translateY(6px);box-shadow:0 2px 0 var(--sh)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#buffs{min-height:30px;margin-top:12px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.chip{background:var(--accent);color:#2b1d00;border-radius:99px;padding:2px 10px;font-weight:600;font-size:.9rem}
+#msg{min-height:2.8em;margin:8px 0 0;color:var(--ok);font-weight:600}
+#dorado,#raro{position:absolute;font-size:2.8rem;background:none;border:0;cursor:pointer;filter:drop-shadow(0 0 10px #ffd34d);animation:pulso .7s infinite alternate}
+@keyframes pulso{to{transform:scale(1.25) rotate(8deg)}}
+.float{position:absolute;pointer-events:none;font-weight:700;font-size:1.3rem;color:var(--ok);animation:sube .8s ease-out forwards}
+@keyframes sube{to{transform:translateY(-70px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.float,#dorado,#raro{animation:none}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#mbar{margin:10px 0 0}
+.tabs button,.btn,.fila button,.qty button{font:inherit;color:var(--ink);background:none;border:2px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+#mbar button:disabled{opacity:.5;cursor:not-allowed}
+[aria-selected="true"],[aria-pressed="true"]{background:var(--accent)!important;color:#2b1d00!important;border-color:var(--accent)!important}
+.qty{margin-bottom:10px;display:flex;gap:6px;align-items:center}
+.list{display:grid;gap:8px}
+.up{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.up:not(:disabled){border-color:var(--ok)}.up:disabled{opacity:.55;cursor:not-allowed}
+.up.cur:disabled{opacity:1;border-color:var(--accent)}
+.ico{font-size:1.8rem}.txt{flex:1}.txt b{display:block}.cost{font-weight:700;white-space:nowrap}
+.logro{display:flex;gap:12px;align-items:center;padding:8px 4px;opacity:.4;filter:grayscale(1)}.logro.on{opacity:1;filter:none}
+dl{margin:0;display:grid;gap:4px}dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:3px 0}dt{color:var(--muted)}dd{margin:0;font-weight:600;text-align:right}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px;margin:8px 0}
+.fila{display:flex;gap:6px;flex-wrap:wrap}.btn:disabled{opacity:.5;cursor:not-allowed}
+select{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:4px}
+#tit{user-select:none;-webkit-user-select:none}
+#adm{position:fixed;inset:0;z-index:50;display:flex;justify-content:center;align-items:flex-start;padding:16px;overflow:auto;background:rgba(0,0,0,.6)}
+#adm[hidden]{display:none}
+.admc{width:min(680px,100%);margin:auto}
+.admh{display:flex;justify-content:space-between;align-items:center;gap:8px}.admh h2{margin:0}
+#adm input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px}
+#adm-ok,.admh button{font:inherit;color:var(--ink);background:none;border:2px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+.adms{margin:14px 0 4px}.adms h3{font-size:1rem;margin:0 0 6px}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span id="tit">Panadería</span> Clicker</h1><p class="muted" style="margin:2px 0 0">Hornea, contrata ayuda, caza panes dorados, renace y viaja a otros mundos.</p><nav id="mbar" class="tabs" aria-label="Mundos"></nav></header>
+
+<section class="card stage" id="stage">
+  <p id="wn" class="muted"></p>
+  <div class="score"><span id="puntos">0</span> 🍞</div>
+  <p class="rate muted"><span id="porClick">1</span> por click · <span id="porSeg">0</span> por segundo</p>
+  <button id="pan" aria-label="Hornear pan">🍞</button>
+  <div id="buffs"></div>
+  <p id="msg" aria-live="polite"></p>
+  <button id="dorado" hidden aria-label="Pan dorado">🥖</button>
+  <button id="raro" hidden aria-label="Pan raro"></button>
+</section>
+
+<section class="card">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-t="edif" aria-selected="true">Edificios</button>
+    <button role="tab" data-t="mej" aria-selected="false">Mejoras</button>
+    <button role="tab" data-t="log" aria-selected="false">Logros</button>
+    <button role="tab" data-t="mun" aria-selected="false">Mundos</button>
+    <button role="tab" data-t="ren" aria-selected="false">Renacer</button>
+    <button role="tab" data-t="mas" aria-selected="false">Más</button>
+  </div>
+  <div id="p-edif">
+    <div class="qty"><span class="muted">Comprar:</span><button data-q="1" aria-pressed="true">×1</button><button data-q="10" aria-pressed="false">×10</button><button data-q="100" aria-pressed="false">×100</button></div>
+    <div id="lista-edif" class="list"></div>
+  </div>
+  <div id="p-mej" hidden><div id="lista-mej" class="list"></div></div>
+  <div id="p-log" hidden><div id="lista-log"></div></div>
+  <div id="p-mun" hidden>
+    <p class="muted">Cada mundo es independiente: tiene sus propios panes, productos y mejoras, y sigue horneando aunque estés en otro. Se desbloquean al acumular renacimientos.</p>
+    <div id="lista-mundos" class="list"></div>
+  </div>
+  <div id="p-ren" hidden>
+    <h2>Renacer</h2>
+    <p class="muted">Reinicia el mundo en el que estás y gana masa madre (+2 % de producción cada una). Cada renacimiento da además +2 % en todos los mundos y +5 % en el mundo donde renaces, y te acerca a mundos nuevos. Cada renacimiento pide <b id="rg">2,5</b> veces más panes que el anterior. Conservas logros, estadísticas y los demás mundos.</p>
+    <button id="prestigio" class="btn"></button>
+    <h2>Tus renacimientos</h2><dl id="rinfo"></dl>
+    <h2>Árbol de masa madre</h2><p class="muted">Masa madre disponible: <b id="libres">0</b>. Cada mejora se compra una sola vez.</p><div id="lista-perk" class="list"></div>
+  </div>
+  <div id="p-mas" hidden>
+    <h2>Estadísticas</h2><dl id="stats"></dl>
+    <h2>Códigos</h2>
+    <div class="fila"><input id="cod" type="text" aria-label="Código" placeholder="Escribe un código" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px"><button id="canjear">Canjear</button></div>
+    <h2>Ajustes</h2>
+    <label><input type="checkbox" id="sonido"> Sonido</label><br><label>Aspecto del pan: <select id="skin"></select></label>
+    <textarea id="codigo" rows="3" aria-label="Código de guardado" placeholder="Aquí aparece tu código de guardado. Para importar, pega uno aquí."></textarea>
+    <div class="fila"><button id="exp">Exportar partida</button><button id="imp">Importar partida</button><button id="borrar">Borrar todo</button></div>
+  </div>
+</section>
+</main>
+
+<div id="adm" hidden role="dialog" aria-modal="true" aria-labelledby="adm-t">
+  <div class="card admc">
+    <div class="admh"><h2 id="adm-t">🛠️ Panel de administrador</h2><button id="adm-x" aria-label="Cerrar">✕</button></div>
+    <div id="adm-login">
+      <p class="muted">Introduce la contraseña.</p>
+      <div class="fila"><input id="adm-pw" type="password" aria-label="Contraseña" placeholder="Contraseña" autocomplete="off" style="flex:1;min-width:0"><button id="adm-ok">Entrar</button></div>
+      <p id="adm-err" class="muted" aria-live="polite"></p>
+    </div>
+    <div id="adm-main" hidden>
+      <p class="muted">Los cambios se guardan en la partida. Pulsa «Guardar copia» antes de probar para poder volver atrás.</p>
+      <dl id="adm-info"></dl>
+      <p style="margin:12px 0 0"><label>Valor (acepta 1e9, 2,5e12…): <input id="adm-n" type="text" value="1e9" inputmode="decimal" autocomplete="off" style="width:10em"></label></p>
+      <div id="adm-btns"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const K = "panaderia-v3", K2 = "panaderia-v2", $ = id => document.getElementById(id);
+const SUF = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+function fmt(n) {
+  if (!isFinite(n)) return "∞";
+  if (n < 1e4) return Math.floor(n).toLocaleString("es-ES");
+  const i = Math.min(Math.floor(Math.log10(n) / 3), SUF.length - 1);
+  return (n / Math.pow(1000, i)).toLocaleString("es-ES", {maximumFractionDigits: 2}) + " " + SUF[i];
+}
+const fmtR = n => n < 100 ? n.toFixed(1).replace(".", ",") : fmt(n);
+const ROM = ["I","II","III","IV","V","VI","VII","VIII"];
+
+/* Productos: misma curva de costes y producción en todos los mundos; cada mundo multiplica la producción por "ef" */
+const BASE = [15,100,1100,12000,130000,1.4e6,2e7,3.3e8,5.1e9,7.5e10,1.2e12,2e13,3.5e14,6e15];
+const CPS = [1,8,47,260,1400,7800,44000,260000,1.6e6,1e7,6.5e7,4.4e8,3e9,2.2e10];
+const NB = BASE.length;
+
+/* Mundos (se desbloquean con renacimientos totales) */
+const MUNDOS = [
+ {nom:"Tierra", ico:"🌍", col:"#e0a526", sh:"#a87708", unl:0, ef:1, adj:"terrícola", mi:"💪", mano:"Manos fuertes", dedo:"Dedos expertos",
+  p:"👵 Abuela|🔥 Horno de leña|🌾 Molino|🏪 Panadería|🏭 Fábrica|🚜 Granja de trigo|🧪 Laboratorio|🏦 Banco de harina|🚀 Nave espacial|⏳ Máquina del tiempo|🌀 Portal dimensional|🌌 Galaxia panadera|🕳️ Horno cuántico|♾️ Panadería infinita"},
+ {nom:"Luna", ico:"🌕", col:"#c4d0dc", sh:"#8493a2", unl:3, ef:1.3, adj:"lunar", mi:"🧤", mano:"Guantes de astronauta", dedo:"Dedos de baja gravedad",
+  p:"🧑‍🚀 Astronauta panadero|🧀 Horno de queso lunar|⛏️ Mina de harina lunar|🔭 Telescopio hornero|🛰️ Satélite panadero|🏗️ Base lunar|🛻 Rover cosechador|🕳️ Cráter-horno|🧊 Hielo del polo sur|🚀 Plataforma de lanzamiento|🏙️ Ciudad lunar|🌠 Lluvia de estrellas|🌊 Central de mareas|🐇 Conejo de la Luna"},
+ {nom:"Marte", ico:"🔴", col:"#e3764f", sh:"#a64a28", unl:7, ef:1.7, adj:"marciana", mi:"🧤", mano:"Guantes de roca roja", dedo:"Dedos marcianos",
+  p:"🤖 Robot amasador|🔴 Horno de roca roja|🏜️ Cultivo de regolito|💧 Extractor de agua|🌋 Forja del Monte Olimpo|🛰️ Orbitador de harina|🏘️ Colonia marciana|🧪 Biodomo de trigo|👾 Marcianitos hornero|🚀 Lanzadera a la Tierra|🏭 Terraformadora|🌀 Tormenta de polvo|☄️ Mina de asteroides|🏛️ Capital de Marte"},
+ {nom:"Venus", ico:"🌋", col:"#d9d35a", sh:"#9c962a", unl:12, ef:2.2, adj:"venusina", mi:"🧤", mano:"Guantes ignífugos", dedo:"Dedos ardientes",
+  p:"☁️ Nube de levadura|🌫️ Niebla fermentadora|🌋 Volcán horno|🔥 Horno de lava|⚗️ Alquimista del pan|🦠 Cultivo extremófilo|⚡ Rayo tostador|🪨 Mina de basalto|🏯 Ciudad flotante|🔬 Laboratorio a presión|🛰️ Sonda panadera|💎 Cristal de azufre|⭐ Lucero del alba|👑 Palacio de Venus"},
+ {nom:"Júpiter", ico:"🪐", col:"#d9a77a", sh:"#9f6c3d", unl:18, ef:3, adj:"joviana", mi:"🧤", mano:"Guantes gigantes", dedo:"Dedos de tormenta",
+  p:"🎈 Globo de hidrógeno|🌪️ Tormenta amasadora|🌀 Gran Mancha Roja|⚡ Rayo gigante|🌋 Volcanes de Ío|🧊 Océano de Europa|🪨 Base en Ganímedes|🌑 Cantera de Calisto|🛸 Dirigible gigante|🏭 Fábrica atmosférica|🧲 Magnetosfera panadera|🛰️ Sonda Juno|🔥 Horno de hidrógeno metálico|👑 Rey de los planetas"},
+ {nom:"Neptuno", ico:"🧊", col:"#6fc7e8", sh:"#3b88a6", unl:26, ef:4, adj:"neptuniana", mi:"🧤", mano:"Guantes de hielo", dedo:"Dedos helados",
+  p:"🧊 Horno de hielo|❄️ Copos de masa|🌬️ Viento supersónico|💎 Lluvia de diamantes|🌊 Océano de amoníaco|🔱 Tridente panadero|🛰️ Sonda Voyager|🌀 Gran Mancha Oscura|⛲ Géiser de Tritón|🐋 Ballena cósmica|🏔️ Cumbre helada|🌌 Observatorio lejano|🧿 Ojo de Neptuno|🏰 Palacio de hielo"},
+ {nom:"Sol", ico:"☀️", col:"#ff8a3d", sh:"#c4530a", unl:36, ef:6, adj:"solar", mi:"🧤", mano:"Guantes solares", dedo:"Dedos de plasma",
+  p:"☀️ Rayo de sol|🔥 Llamarada|🌞 Panadería solar|⚛️ Reactor de fusión|🔆 Colector de luz|🌟 Estrella panadera|💥 Supernova|🌌 Nebulosa|🕳️ Agujero negro|🛰️ Esfera de Dyson|⚡ Mar de plasma|🧿 Núcleo solar|♾️ Eternidad|👑 Dios del pan"}
+];
+const NM = MUNDOS.length;
+MUNDOS.forEach(w => w.prod = w.p.split("|").map(s => { const k = s.indexOf(" "); return {ico: s.slice(0, k), nombre: s.slice(k + 1)}; }));
+
+/* Mejoras de cada mundo (los ids de la Tierra coinciden con los de la versión anterior) */
+const TIERS = [[10, 10], [25, 100], [50, 1e3], [100, 1e5], [150, 1e7]];
+const CCOST = [100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9];
+const DCOST = [[5e4, .01], [5e6, .02], [5e8, .04], [5e10, .08]];
+const GCOST = [[1e4, .1], [1e6, .15], [1e8, .2], [1e10, .25], [1e12, .3], [1e14, .4]];
+MUNDOS.forEach(w => {
+  const M = w.mej = [];
+  CCOST.forEach((c, i) => M.push({id: "c" + i, k: "c", ico: w.mi, nombre: w.mano + " " + ROM[i], desc: "Cada click vale el doble", coste: c, vis: m => m.run >= c / 5}));
+  DCOST.forEach(([c, v], i) => M.push({id: "d" + i, k: "d", v, ico: "👆", nombre: w.dedo + " " + ROM[i], desc: "Cada click suma además el " + Math.round(v * 100) + " % de tu producción por segundo", coste: c, vis: m => m.run >= c / 5}));
+  GCOST.forEach(([c, v], i) => M.push({id: "g" + i, k: "g", v, ico: "📜", nombre: "Receta " + w.adj + " " + ROM[i], desc: "+" + Math.round(v * 100) + " % de producción de todo este mundo", coste: c, vis: m => m.run >= c / 5}));
+  w.prod.forEach((e, i) => TIERS.forEach(([n, mu], t) => M.push({id: "e" + i + "_" + t, k: "e", ed: i, ico: e.ico, nombre: e.nombre + " mejorada " + ROM[t], desc: "Producción de " + e.nombre + " ×2 (con " + n + " o más)", coste: BASE[i] * mu, vis: m => m.ed[i] >= n})));
+});
+
+/* Ajustes de equilibrio: duración (s) de los boosts y probabilidad por segundo de que aparezca cada pan raro */
+const T_PIRATA = 3, T_ARCO = 60, T_INFO = 180;
+const P_PIRATA = 0.000001, P_ARCO = 0.0001;
+/* Herramientas de prueba del panel de administrador (solo duran hasta recargar la página) */
+const ADM = {on: false, gratis: false, todos: false, vel: 1};
+
+/* Mejoras de masa madre (globales) */
+const PERK = [
+  {id: "lev", ico: "🧫", n: "Levadura rápida", d: "Los panes dorados aparecen el doble de a menudo", c: 50},
+  {id: "horno", ico: "♨️", n: "Horno precalentado", d: "Cada renacimiento y cada mundo nuevo empiezan con 1.000 panes", c: 20},
+  {id: "dur", ico: "⌛", n: "Dorado duradero", d: "Frenesíes y clicks frenéticos duran un 50 % más", c: 150},
+  {id: "fieles", ico: "🤝", n: "Clientes fieles", d: "+10 % de producción permanente", c: 500},
+  {id: "abuela", ico: "🧓", n: "Memoria de abuela", d: "Los clicks valen el doble, siempre", c: 900},
+  {id: "bulk", ico: "🧾", n: "Compras al por mayor", d: "Los productos cuestan un 5 % menos", c: 80},
+  {id: "cuenta", ico: "🧮", n: "Contable", d: "Las mejoras cuestan un 10 % menos", c: 250},
+  {id: "nube", ico: "🔮", n: "Olfato de rarezas", d: "Los panes raros aparecen 5 veces más a menudo", c: 1800},
+  {id: "noche", ico: "🌙", n: "Panadería nocturna", d: "Ganas el 100 % (en vez del 50 %) de lo que hornean tus mundos mientras no estás", c: 3500},
+  {id: "doble", ico: "🥣", n: "Doble hornada", d: "+50 % de masa madre al renacer", c: 7000},
+  {id: "multi", ico: "🌌", n: "Multiverso", d: "+25 % de producción en todos los mundos", c: 15000}
+];
+
+/* Estado: global + un estado independiente por mundo */
+const nuevoMundo = () => ({p: 0, t: 0, run: 0, ed: Array(NB).fill(0), mj: {}, rb: 0});
+const nuevo = () => ({v: 3, w: 0, mu: MUNDOS.map(nuevoMundo), t: 0, cl: 0, lg: {}, ms: 0, gm: 0, perk: {}, dor: 0, rb: 0, seg: 0, ult: Date.now(), son: true, skin: "🍞", dia: "", cm: 0, arc: 0, pir: 0, inf: 0});
+function migrar(o) { // partida de la versión anterior -> todo pasa a la Tierra
+  const n = nuevo(), m = n.mu[0];
+  m.p = +o.p || 0; m.t = +o.t || 0; m.run = +o.run || 0;
+  m.ed = Array.from({length: NB}, (_, i) => +(o.ed && o.ed[i]) || 0);
+  m.mj = Object.assign({}, o.mj); m.rb = +o.pr || 0;
+  ["t", "cl", "ms", "gm", "dor", "seg", "cm", "arc", "pir"].forEach(k => n[k] = +o[k] || 0);
+  n.rb = +o.pr || 0; n.lg = Object.assign({}, o.lg); n.perk = Object.assign({}, o.perk);
+  n.ult = +o.ult || Date.now(); n.son = o.son !== false; n.skin = o.skin || "🍞"; n.dia = o.dia || "";
+  n.bf = Array.isArray(o.bf) ? o.bf : [];
+  return n;
+}
+function normal(d) {
+  const n = nuevo();
+  Object.keys(n).forEach(k => { if (k !== "mu" && d[k] !== undefined) n[k] = d[k]; });
+  n.bf = Array.isArray(d.bf) ? d.bf : [];
+  n.mu = MUNDOS.map((_, i) => { const s = Object.assign(nuevoMundo(), d.mu[i]); s.ed = Array.from({length: NB}, (_, j) => +s.ed[j] || 0); s.mj = s.mj || {}; return s; });
+  if (!(n.w >= 0 && n.w < NM) || n.rb < MUNDOS[n.w].unl) n.w = 0;
+  return n;
+}
+const valida = d => !!d && (Array.isArray(d.mu) || (typeof d.p === "number" && Array.isArray(d.ed) && d.ed.length <= NB));
+const cargar = d => Array.isArray(d.mu) ? normal(d) : migrar(d);
+let E = nuevo(), buffs = [], Q = 1, sig = "", tMsg, tDor, tOcul, ac, combo = 0, tCombo, skinN = -1;
+try { const g = localStorage.getItem(K) || localStorage.getItem(K2); if (g) { const d = JSON.parse(g); if (valida(d)) E = cargar(d); } } catch (e) {}
+const enc = s => { let r = ""; new TextEncoder().encode(s).forEach(x => r += String.fromCharCode(x)); return btoa(r); };
+const dec = s => new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0)));
+
+/* Logros (el orden de los 24 primeros no cambia para conservar partidas antiguas) */
+const nLog = () => Object.keys(E.lg).length;
+const nMejT = () => E.mu.reduce((s, m) => s + Object.keys(m.mj).length, 0);
+const LOG = [];
+const L = (ico, n, d, f) => LOG.push({id: LOG.length, ico, n, d, f});
+const pan = (v, n) => L("🍞", n, "Hornea " + fmt(v) + " panes en total", () => E.t >= v);
+[[100,"Aprendiz"],[1e3,"Panadero"],[1e4,"Maestro panadero"],[1e5,"Gran maestro"],[1e6,"Magnate del pan"],[1e8,"Imperio harinero"],[1e10,"Panadería universal"]].forEach(([v, n]) => pan(v, n));
+[[100,"Dedos ágiles"],[1e3,"Muñeca de hierro"],[1e4,"Click infinito"]].forEach(([v, n]) => L("👆", n, "Haz " + fmt(v) + " clicks", () => E.cl >= v));
+L("🏘️", "Equipo completo", "Ten al menos 1 de cada producto en un mundo", () => E.mu.some(m => m.ed.every(x => x > 0)));
+L("🏗️", "Especialista", "Ten 25 de un mismo producto", () => E.mu.some(m => m.ed.some(x => x >= 25)));
+L("🏰", "Coloso", "Ten 50 de un mismo producto", () => E.mu.some(m => m.ed.some(x => x >= 50)));
+[[1,"Ojo de águila"],[10,"Cazador de oro"],[50,"Rey Midas"]].forEach(([v, n]) => L("✨", n, "Pulsa " + v + (v > 1 ? " panes dorados" : " pan dorado"), () => E.dor >= v));
+L("🥣", "Masa madre", "Renace por primera vez", () => E.rb >= 1);
+L("🧬", "Cultivo ancestral", "Reúne 10 de masa madre", () => E.ms >= 10);
+L("🛒", "Comprador compulsivo", "Compra 10 mejoras", () => nMejT() >= 10);
+L("⏳", "Viajero del tiempo", "Ten una máquina del tiempo en la Tierra", () => E.mu[0].ed[9] > 0);
+L("🧫", "Maestro de la masa", "Compra una mejora de masa madre", () => Object.keys(E.perk).length > 0);
+L("🔥", "Combo furioso", "Alcanza un combo de 50 clicks seguidos", () => E.cm >= 50);
+L("🌈", "Más allá del arcoíris", "Encuentra un pan de arcoíris", () => E.arc >= 1);
+L("🏴‍☠️", "Capitán pirata", "Encuentra un pan pirata", () => E.pir >= 1);
+/* Nuevos */
+[[1e12,"Panadería galáctica"],[1e15,"Dios del horno"]].forEach(([v, n]) => pan(v, n));
+L("👆", "Dedos de acero", "Haz " + fmt(1e5) + " clicks", () => E.cl >= 1e5);
+[[1,"Primer renacimiento"],[5,"Fénix panadero"],[10,"Inmortal"],[20,"Ciclo eterno"],[35,"Rueda del samsara"]].forEach(([v, n]) => L("🔄", n, "Renace " + v + (v > 1 ? " veces" : " vez"), () => E.rb >= v));
+["", "Un pequeño paso", "Colono marciano", "Alquimista venusino", "Domador de tormentas", "Navegante helado", "Hijo del Sol"].forEach((n, i) => { if (i) L(MUNDOS[i].ico, n, "Hornea tu primer pan en " + MUNDOS[i].nom, () => E.mu[i].t > 0); });
+L("🌐", "Imperio interplanetario", "Hornea 1 M de panes en cada mundo", () => E.mu.every(m => m.t >= 1e6));
+[[50,"Masa de oro"],[100,"Levadura eterna"]].forEach(([v, n]) => L("🥣", n, "Reúne " + v + " de masa madre", () => E.ms >= v));
+L("🧪", "Alquimista de la masa", "Compra 5 mejoras de masa madre", () => Object.keys(E.perk).length >= 5);
+L("🌳", "Árbol completo", "Compra todas las mejoras de masa madre", () => PERK.every(p => E.perk[p.id]));
+[[50,"Coleccionista"],[150,"Acaparador"]].forEach(([v, n]) => L("🛒", n, "Compra " + v + " mejoras", () => nMejT() >= v));
+[[100,"Centenario"],[150,"Ejército de panaderos"]].forEach(([v, n]) => L("🏰", n, "Ten " + v + " de un mismo producto", () => E.mu.some(m => m.ed.some(x => x >= v))));
+[[100,"Rey de oro"],[250,"Fiebre del oro"]].forEach(([v, n]) => L("✨", n, "Pulsa " + v + " panes dorados", () => E.dor >= v));
+L("🖥️", "Informático", "Activa el boost Informático", () => E.inf >= 1);
+
+/* Cálculos: producción por mundo (todos los mundos hornean a la vez) */
+const hay = id => !!E.perk[id], libres = () => E.ms - E.gm;
+const M = () => E.mu[E.w], W = () => MUNDOS[E.w];
+const tieneBuff = k => buffs.some(b => b.k === k);
+const pirata = () => tieneBuff("p");
+const BN = {f: "Frenesí ×7", c: "Click ×20", p: "🏴‍☠️ Todo gratis (solo ×1)", r: "🌈 Arcoíris ×10", i: "🖥️ Informático ×5"};
+const CA = [];
+function recalc(wi) {
+  const m = E.mu[wi], bm = Array(NB).fill(1); let nc = 0, d = 0, g = 1;
+  MUNDOS[wi].mej.forEach(u => { if (!m.mj[u.id]) return; if (u.k === "e") bm[u.ed] *= 2; else if (u.k === "c") nc++; else if (u.k === "d") d += u.v; else g *= 1 + u.v; });
+  CA[wi] = {bm, nc, d, g};
+}
+const recalcAll = () => MUNDOS.forEach((_, i) => recalc(i));
+recalcAll();
+const glob = wi => (1 + .02 * E.ms) * (1 + .01 * nLog()) * (1 + .02 * E.rb) * (1 + .05 * E.mu[wi].rb) * (hay("fieles") ? 1.1 : 1) * (hay("multi") ? 1.25 : 1) * CA[wi].g;
+const resto = (cada, dur) => E.seg >= cada && E.seg % cada < dur ? dur - E.seg % cada : 0;
+const horaH = () => resto(1200, 60), horaO = () => resto(3600, 120);
+const evMult = () => (horaH() ? 1.5 : 1) * (horaO() ? 2 : 1) * (tieneBuff("r") ? 10 : 1) * (tieneBuff("i") ? 5 : 1);
+const falta = c => { const s = Math.ceil(c - E.seg % c); return Math.floor(s / 60) + " min " + s % 60 + " s"; };
+const cpsBase = wi => { const m = E.mu[wi], b = CA[wi].bm, ef = MUNDOS[wi].ef; let t = 0; for (let i = 0; i < NB; i++) t += CPS[i] * ef * b[i] * m.ed[i]; return t; };
+const cpsW = wi => cpsBase(wi) * glob(wi) * (tieneBuff("f") ? 7 : 1) * evMult();
+const cps = () => cpsW(E.w);
+const cpsTotal = () => MUNDOS.reduce((s, _, i) => s + cpsW(i), 0);
+const clickVal = () => { const c = CA[E.w]; return (Math.pow(2, c.nc) * W().ef * (hay("abuela") ? 2 : 1) + cpsBase(E.w) * c.d) * glob(E.w) * (tieneBuff("c") ? 20 : 1) * (1 + Math.min(combo, 50) / 50) * evMult(); };
+/* Pan pirata: solo hace gratis las compras de 1 en 1 (×10 y ×100 se pagan) */
+const costeEd = (i, n) => ADM.gratis || (pirata() && n === 1) ? 0 : Math.ceil(BASE[i] * Math.pow(1.15, M().ed[i]) * (Math.pow(1.15, n) - 1) / 0.15 * (hay("bulk") ? .95 : 1));
+const costeMej = u => ADM.gratis || pirata() ? 0 : Math.ceil(u.coste * (hay("cuenta") ? .9 : 1));
+/* Cada renacimiento (en total) exige REQG veces más panes que el anterior */
+let REQ0 = 1e9, REQG = 2.5; // ajustables: panes que pide el primer renacimiento y cuánto se multiplica en cada renacimiento
+const reqRenacer = () => REQ0 * Math.pow(REQG, E.rb);
+const ganaMasa = () => M().run < reqRenacer() ? 0 : Math.floor(Math.cbrt(M().run / REQ0) * (hay("doble") ? 1.5 : 1));
+const sigMundo = () => MUNDOS.findIndex(w => w.unl > E.rb);
+const abierto = i => ADM.todos || E.rb >= MUNDOS[i].unl;
+
+function sumarW(i, n) { const m = E.mu[i]; m.p += n; m.t += n; m.run += n; E.t += n; }
+const sumar = n => sumarW(E.w, n);
+function guardar() { E.ult = Date.now(); E.bf = buffs.map(b => ({k: b.k, t: b.t})); try { localStorage.setItem(K, JSON.stringify(E)); } catch (e) {} }
+function aviso(t) { $("msg").textContent = t; clearTimeout(tMsg); tMsg = setTimeout(() => $("msg").textContent = "", 6000); }
+function pip(f, d = .06, v = .05) {
+  if (!E.son) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = "triangle"; o.frequency.value = f; g.gain.value = v;
+    o.connect(g); g.connect(ac.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + d); o.stop(ac.currentTime + d);
+  } catch (e) {}
+}
+function confirmar(btn, fn) {
+  if (btn.dataset.c) { clearTimeout(btn._t); delete btn.dataset.c; btn.textContent = btn.dataset.o; fn(); return; }
+  btn.dataset.o = btn.textContent; btn.dataset.c = 1; btn.textContent = "¿Seguro? Pulsa otra vez";
+  btn._t = setTimeout(() => { delete btn.dataset.c; btn.textContent = btn.dataset.o; }, 4000);
+}
+
+/* Interfaz */
+for (let i = 0; i < NB; i++) {
+  const b = document.createElement("button");
+  b.className = "up"; b.id = "e" + i;
+  b.innerHTML = '<span class="ico"></span><span class="txt"><b></b><small></small></span><span class="cost"></span>';
+  b.onclick = () => { const m = M(), c = costeEd(i, Q); if (m.p >= c) { m.p -= c; m.ed[i] += Q; pip(520); pintar(); guardar(); } };
+  $("lista-edif").appendChild(b);
+}
+LOG.forEach(l => {
+  const d = document.createElement("div");
+  d.className = "logro"; d.id = "l" + l.id;
+  d.innerHTML = '<span class="ico">' + l.ico + '</span><span><b>' + l.n + '</b><br><small>' + l.d + '</small></span>';
+  $("lista-log").appendChild(d);
+});
+PERK.slice().sort((a, b) => a.c - b.c).forEach(p => {
+  const b = document.createElement("button");
+  b.className = "up"; b.id = "k" + p.id;
+  b.innerHTML = '<span class="ico">' + p.ico + '</span><span class="txt"><b>' + p.n + '</b><small>' + p.d + '</small></span><span class="cost"></span>';
+  b.onclick = () => { if (!hay(p.id) && libres() >= p.c) { E.perk[p.id] = 1; E.gm += p.c; pip(900, .15); aviso("Mejora de masa madre: " + p.n); pintar(); guardar(); } };
+  $("lista-perk").appendChild(b);
+});
+MUNDOS.forEach((w, i) => {
+  const t = document.createElement("button");
+  t.id = "wb" + i; t.onclick = () => irMundo(i); $("mbar").appendChild(t);
+  const b = document.createElement("button");
+  b.className = "up"; b.id = "wc" + i;
+  b.innerHTML = '<span class="ico">' + w.ico + '</span><span class="txt"><b>' + w.nom + '</b><small></small></span><span class="cost"></span>';
+  b.onclick = () => irMundo(i); $("lista-mundos").appendChild(b);
+});
+const SKINS = [["🍞", 0], ["🥐", 1e4], ["🥨", 1e6], ["🥯", 1e8], ["🍪", 1e10], ["🎂", 1e12], ["🧇", 1e14], ["🍩", 1e16], ["🥧", 1e18]];
+function pintarSkin() {
+  const u = SKINS.filter(s => E.t >= s[1]).length + E.skin;
+  if (u === skinN) return;
+  skinN = u;
+  $("skin").innerHTML = SKINS.map(s => E.t >= s[1] ? '<option value="' + s[0] + '"' + (s[0] === E.skin ? " selected" : "") + ">" + s[0] + "</option>" : "<option disabled>🔒 " + fmt(s[1]) + " panes</option>").join("");
+}
+$("skin").onchange = e => { E.skin = e.target.value; guardar(); };
+document.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => { document.querySelectorAll("[role=tab]").forEach(x => {
+  const on = x === b; x.setAttribute("aria-selected", on); $("p-" + x.dataset.t).hidden = !on;
+}); refrescar(); });
+document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => {
+  Q = +b.dataset.q; document.querySelectorAll("[data-q]").forEach(x => x.setAttribute("aria-pressed", x === b)); pintar();
+});
+
+function tema() { const s = document.documentElement.style, w = W(); s.setProperty("--accent", w.col); s.setProperty("--sh", w.sh); }
+function pintar() {
+  const m = M(), w = W(), c = CA[E.w];
+  $("wn").textContent = w.ico + " " + w.nom + (m.rb ? " · " + m.rb + (m.rb === 1 ? " renacimiento" : " renacimientos") + " aquí" : "");
+  $("puntos").textContent = fmt(m.p);
+  $("porClick").textContent = fmtR(clickVal());
+  $("porSeg").textContent = fmtR(cps());
+  $("buffs").innerHTML = (horaH() ? '<span class="chip">🔔 Hora de hornear ×1,5 · ' + Math.ceil(horaH()) + " s</span>" : "") + (horaO() ? '<span class="chip">🏅 Pan de oro ×2 · ' + Math.ceil(horaO()) + " s</span>" : "") + (combo >= 5 ? '<span class="chip">Combo ×' + (1 + Math.min(combo, 50) / 50).toFixed(1).replace(".", ",") + "</span>" : "") + (ADM.on && (ADM.gratis || ADM.todos || ADM.vel > 1) ? '<span class="chip">🛠️ Modo prueba</span>' : "") + buffs.map(b => '<span class="chip">' + (BN[b.k] || b.k) + " · " + Math.ceil(b.t) + " s</span>").join("");
+  w.prod.forEach((e, i) => {
+    const b = $("e" + i), k = costeEd(i, Q), por = CPS[i] * w.ef * c.bm[i] * glob(E.w);
+    b.querySelector(".ico").textContent = e.ico;
+    b.querySelector("b").textContent = e.nombre + " (" + m.ed[i] + ")";
+    b.querySelector("small").textContent = "+" + fmtR(por) + " por segundo cada uno · total " + fmtR(por * m.ed[i]);
+    b.querySelector(".cost").textContent = k === 0 ? "¡GRATIS!" : (Q > 1 ? "×" + Q + " · " : "") + fmt(k) + " 🍞";
+    b.disabled = m.p < k;
+  });
+  pintarMej();
+  const n = ganaMasa(), pr = $("prestigio");
+  pr.disabled = n < 1;
+  if (!pr.dataset.c) pr.textContent = n < 1 ? "Necesitas " + fmt(reqRenacer()) + " panes en esta hornada" : "Renacer en " + w.nom + " y ganar " + n + " de masa madre";
+  $("pan").textContent = E.skin;
+  $("libres").textContent = libres();
+  PERK.forEach(p => { const b = $("k" + p.id), o = hay(p.id); b.disabled = o || libres() < p.c; b.style.opacity = o ? 1 : ""; b.style.borderColor = o ? "var(--ok)" : ""; b.querySelector(".cost").textContent = o ? "✔" : p.c + " 🥣"; });
+}
+function pintarMej() {
+  const m = M(), cont = $("lista-mej");
+  const v = W().mej.filter(u => !m.mj[u.id] && u.vis(m)).sort((a, b) => a.coste - b.coste).slice(0, 10), s = E.w + ":" + (hay("cuenta") ? 1 : 0) + ":" + v.map(u => u.id).join();
+  if (s !== sig) {
+    sig = s;
+    cont.innerHTML = v.length ? "" : '<p class="muted">Aún no hay mejoras disponibles. Sigue horneando.</p>';
+    const wi = E.w;
+    v.forEach(u => {
+      const b = document.createElement("button");
+      b.className = "up"; b._u = u;
+      b.innerHTML = '<span class="ico">' + u.ico + '</span><span class="txt"><b>' + u.nombre + '</b><small>' + u.desc + '</small></span><span class="cost"></span>';
+      b.onclick = () => { const mm = E.mu[wi], c = costeMej(u); if (mm.p >= c) { mm.p -= c; mm.mj[u.id] = 1; recalc(wi); pip(780); pintar(); guardar(); } };
+      cont.appendChild(b);
+    });
+  }
+  cont.querySelectorAll(".up").forEach(b => { const c = costeMej(b._u); b.querySelector(".cost").textContent = c === 0 ? "¡GRATIS!" : fmt(c) + " 🍞"; b.disabled = m.p < c; });
+}
+function pintarStats() {
+  const t = Math.floor(E.seg), m = M();
+  const f = [["Mundo actual", W().ico + " " + W().nom], ["Panes en esta hornada", fmt(m.run)], ["Panes totales", fmt(E.t)], ["Producción de todos los mundos", fmtR(cpsTotal()) + " /s"], ["Clicks", fmt(E.cl)], ["Panes dorados", E.dor], ["Renacimientos", E.rb + " (aquí " + m.rb + ")"], ["Masa madre", E.ms + " (+" + E.ms * 2 + " %)"], ["Logros", nLog() + " / " + LOG.length + " (+" + nLog() + " %)"], ["Mejor combo", E.cm], ["Panes raros", E.arc + " 🌈 · " + E.pir + " 🏴‍☠️"], ["Próxima hora de hornear", falta(1200)], ["Próximo pan de oro", falta(3600)], ["Tiempo de juego", Math.floor(t / 3600) + " h " + Math.floor(t % 3600 / 60) + " min"]];
+  $("stats").innerHTML = f.map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + b + "</dd></div>").join("");
+}
+function pintarRen() {
+  $("rg").textContent = String(REQG).replace(".", ",");
+  const m = M(), s = sigMundo();
+  const f = [["Renacimientos totales", E.rb], ["Renacimientos en " + W().nom, m.rb], ["Bonus por renacimientos", "+" + E.rb * 2 + " % global · +" + m.rb * 5 + " % aquí"], ["Masa madre", E.ms + " (+" + E.ms * 2 + " %)"], ["Panes necesarios para renacer en " + W().nom, fmt(reqRenacer())], ["Próximo mundo", s < 0 ? "¡Todos desbloqueados!" : MUNDOS[s].ico + " " + MUNDOS[s].nom + " · faltan " + (MUNDOS[s].unl - E.rb)]];
+  $("rinfo").innerHTML = f.map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + b + "</dd></div>").join("");
+}
+function pintarMundos() {
+  MUNDOS.forEach((w, i) => {
+    const ok = abierto(i), cur = i === E.w, m = E.mu[i], t = $("wb" + i), c = $("wc" + i);
+    t.textContent = (ok ? w.ico : "🔒") + " " + w.nom; t.setAttribute("aria-pressed", cur); t.disabled = !ok;
+    t.title = ok ? w.nom : "Se desbloquea con " + w.unl + " renacimientos";
+    c.disabled = !ok || cur; c.classList.toggle("cur", cur);
+    c.querySelector("small").textContent = ok ? fmt(m.p) + " panes · +" + fmtR(cpsW(i)) + " por segundo · " + m.rb + " renacimientos aquí" : "Se desbloquea con " + w.unl + " renacimientos (te faltan " + (w.unl - E.rb) + ")";
+    c.querySelector(".cost").textContent = cur ? "Estás aquí" : ok ? (m.t > 0 ? "Visitar" : "¡Nuevo!") : "🔒";
+  });
+}
+function refrescar() { pintarMundos(); pintarRen(); pintarStats(); }
+function logros() {
+  LOG.forEach(l => {
+    if (!E.lg[l.id] && l.f()) { E.lg[l.id] = 1; aviso("Logro: " + l.n + " (+1 % de producción)"); pip(700, .2); }
+    $("l" + l.id).classList.toggle("on", !!E.lg[l.id]);
+  });
+}
+
+/* Eventos de tiempo */
+let pH = false, pO = false;
+function anunciar() {
+  const h = horaH() > 0, o = horaO() > 0, m = [];
+  if (h && !pH) m.push("🔔 ¡Hora de hornear! Todo el pan vale ×1,5 durante 1 minuto.");
+  if (o && !pO) m.push("🏅 ¡Evento Pan de oro! Todo el pan vale ×2 durante 2 minutos.");
+  if (m.length) { aviso(m.join(" ")); pip(o && !pO ? 1040 : 660, .3, .08); }
+  pH = h; pO = o;
+}
+
+/* Click y pan dorado */
+$("pan").addEventListener("click", e => {
+  combo++; E.cm = Math.max(E.cm, combo); clearTimeout(tCombo); tCombo = setTimeout(() => combo = 0, 700);
+  const n = clickVal(); sumar(n); E.cl++; pip(300 + Math.random() * 100);
+  const f = document.createElement("span"), r = $("stage").getBoundingClientRect();
+  f.className = "float"; f.textContent = "+" + fmtR(n);
+  f.style.left = (e.clientX ? e.clientX - r.left : r.width / 2) - 12 + "px";
+  f.style.top = (e.clientY ? e.clientY - r.top : r.height / 2) - 20 + "px";
+  $("stage").appendChild(f); setTimeout(() => f.remove(), 800); pintar();
+});
+function programar(rapido) { clearTimeout(tDor); tDor = setTimeout(mostrarDorado, (rapido ? 25 + Math.random() * 25 : 60 + Math.random() * 90) * 1000 * (hay("lev") ? .5 : 1)); }
+function mostrarDorado() {
+  const d = $("dorado");
+  d.style.left = 10 + Math.random() * 70 + "%"; d.style.top = 8 + Math.random() * 70 + "%"; d.hidden = false; pip(880, .2);
+  clearTimeout(tOcul); tOcul = setTimeout(() => { d.hidden = true; programar(); }, 12000);
+}
+$("dorado").onclick = () => {
+  $("dorado").hidden = true; clearTimeout(tOcul); E.dor++;
+  const r = Math.random(), x = hay("dur") ? 1.5 : 1;
+  if (r < .45) { buffs.push({k: "f", t: 30 * x}); aviso("¡Frenesí! Tu producción se multiplica por 7 durante " + Math.round(30 * x) + " s"); }
+  else if (r < .75) { buffs.push({k: "c", t: 15 * x}); aviso("¡Click frenético! Cada click vale ×20 durante " + Math.round(15 * x) + " s"); }
+  else { const g = Math.min(M().p * .15, cps() * 900) + 13; sumar(g); aviso("¡Suerte! +" + fmt(g) + " panes"); }
+  pip(1040, .25, .08); programar(); pintar();
+};
+
+/* Panes raros */
+let tRaro;
+function raros() {
+  if (!$("raro").hidden) return;
+  const r = Math.random(), k = hay("nube") ? 5 : 1;
+  if (r < P_PIRATA * k) mostrarRaro("p");
+  else if (r < (P_PIRATA + P_ARCO) * k) mostrarRaro("r");
+}
+function mostrarRaro(t) {
+  const d = $("raro");
+  d.dataset.t = t; d.textContent = t === "p" ? "🏴‍☠️" : "🌈";
+  d.setAttribute("aria-label", t === "p" ? "Pan pirata" : "Pan de arcoíris");
+  d.style.left = 10 + Math.random() * 70 + "%"; d.style.top = 8 + Math.random() * 70 + "%"; d.hidden = false;
+  pip(t === "p" ? 220 : 1200, .4, .08);
+  clearTimeout(tRaro); tRaro = setTimeout(() => d.hidden = true, 15000);
+}
+$("raro").onclick = () => {
+  const d = $("raro"); d.hidden = true; clearTimeout(tRaro);
+  buffs = buffs.filter(b => b.k !== (d.dataset.t === "p" ? "p" : "r"));
+  if (d.dataset.t === "p") { E.pir++; buffs.push({k: "p", t: T_PIRATA}); aviso("🏴‍☠️ ¡Pan pirata! Durante " + T_PIRATA + " segundos todo lo que compres de 1 en 1 es gratis (×10 y ×100 se pagan)."); }
+  else { E.arc++; buffs.push({k: "r", t: T_ARCO}); aviso("🌈 ¡Pan de arcoíris! Todo el pan vale ×10 durante " + T_ARCO + " segundos."); }
+  pip(1300, .4, .1); pintar();
+};
+
+/* Mundos y renacimientos */
+function irMundo(i) {
+  if (!abierto(i) || i === E.w) return;
+  E.w = i; sig = ""; tema();
+  if (E.mu[i].t === 0 && hay("horno")) sumar(1000);
+  pip(660, .2, .07); guardar(); pintar(); refrescar(); aviso(MUNDOS[i].ico + " Bienvenido a " + MUNDOS[i].nom);
+}
+function renacer(forzar) {
+  const n = forzar ? Math.max(1, ganaMasa()) : ganaMasa(); if (n < 1) return;
+  const m = M(), antes = E.rb;
+  E.ms += n; E.rb++;
+  E.mu[E.w] = Object.assign(nuevoMundo(), {rb: m.rb + 1, t: m.t, p: hay("horno") ? 1000 : 0});
+  recalc(E.w); sig = "";
+  const nu = MUNDOS.filter(w => w.unl > antes && w.unl <= E.rb);
+  pip(900, .3, .08); guardar(); pintar(); refrescar();
+  aviso("¡Nueva hornada! +" + n + " de masa madre" + (nu.length ? " · ¡Mundo desbloqueado: " + nu.map(w => w.ico + " " + w.nom).join(", ") + "!" : ""));
+}
+$("prestigio").onclick = () => confirmar($("prestigio"), renacer);
+
+/* Ajustes */
+$("borrar").onclick = () => confirmar($("borrar"), () => { E = nuevo(); buffs = []; sig = ""; skinN = -1; recalcAll(); tema(); guardar(); $("sonido").checked = true; pintarSkin(); pintar(); refrescar(); aviso("Partida borrada"); });
+$("sonido").checked = E.son;
+$("sonido").onchange = e => { E.son = e.target.checked; guardar(); pip(600); };
+$("exp").onclick = () => { guardar(); $("codigo").value = enc(JSON.stringify(E)); $("codigo").select(); aviso("Código listo: cópialo y guárdalo"); };
+function usar(d) {
+  E = cargar(d); buffs = (E.bf || []).map(b => ({k: b.k, t: +b.t || 0})).filter(b => BN[b.k] && b.t > 0);
+  sig = ""; skinN = -1; recalcAll(); tema(); $("sonido").checked = E.son; guardar(); pintarSkin(); pintar(); refrescar();
+}
+$("imp").onclick = () => {
+  try {
+    const d = JSON.parse(dec($("codigo").value.trim()));
+    if (!valida(d)) throw 0;
+    usar(d); aviso("Partida importada");
+  } catch (e) { aviso("Ese código no es válido"); }
+};
+
+/* Códigos */
+function canjear() {
+  const c = $("cod").value.trim().toLowerCase(); $("cod").value = "";
+  if (c === "tokenpirata123") { mostrarRaro("p"); $("stage").scrollIntoView({block: "nearest"}); aviso("🏴‍☠️ ¡Código correcto! Pulsa el pan pirata antes de que desaparezca."); }
+  else if (c === "2smr") {
+    buffs = buffs.filter(b => b.k !== "i"); buffs.push({k: "i", t: T_INFO}); E.inf++;
+    pip(1100, .3, .08); pintar(); guardar(); $("stage").scrollIntoView({block: "nearest"});
+    aviso("🖥️ ¡Código correcto! Boost Informático: todo el pan vale ×5 durante " + Math.round(T_INFO / 60) + " minutos.");
+  }
+  else aviso("Ese código no existe");
+}
+$("canjear").onclick = canjear;
+$("cod").onkeydown = e => { if (e.key === "Enter") canjear(); };
+
+/* Panel de administrador (oculto): se abre con 10 clicks seguidos en la palabra "Panadería" del título.
+   La contraseña no está en texto plano: aquí solo se guarda su huella. Para cambiarla, abre la consola del navegador,
+   ejecuta hashAdmin("la nueva") y pega el número resultante en CLAVE_ADMIN. */
+const CLAVE_ADMIN = 2402365020270280;
+function hashAdmin(s) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+let nClk = 0, tClk;
+$("tit").onclick = () => { nClk++; clearTimeout(tClk); tClk = setTimeout(() => nClk = 0, 3000); if (nClk >= 10) { nClk = 0; $("adm").hidden = false; verAdm(); } };
+function verAdm() {
+  $("adm-login").hidden = ADM.on; $("adm-main").hidden = !ADM.on;
+  if (ADM.on) { if (!$("adm-btns").children.length) construirAdm(); pintarAdm(); } else $("adm-pw").focus();
+}
+function entrarAdm() {
+  if (hashAdmin($("adm-pw").value.trim()) === CLAVE_ADMIN) { ADM.on = true; $("adm-err").textContent = ""; verAdm(); }
+  else $("adm-err").textContent = "Contraseña incorrecta";
+  $("adm-pw").value = "";
+}
+$("adm-ok").onclick = entrarAdm;
+$("adm-pw").onkeydown = e => { if (e.key === "Enter") entrarAdm(); };
+$("adm-x").onclick = () => $("adm").hidden = true;
+$("adm").onclick = e => { if (e.target === $("adm")) $("adm").hidden = true; };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("adm").hidden) $("adm").hidden = true; });
+
+const numAdm = () => { const v = Number(($("adm-n").value || "0").trim().replace(",", ".")); return isFinite(v) ? v : 0; };
+const poner = (k, t) => { buffs = buffs.filter(b => b.k !== k); buffs.push({k, t}); };
+const mejoras = on => { const m = M(); W().mej.forEach(u => { if (on) m.mj[u.id] = 1; else delete m.mj[u.id]; }); recalc(E.w); sig = ""; };
+const saltar = c => { E.seg = (Math.floor(E.seg / c) + 1) * c; };
+const cerrarTodos = () => { ADM.todos = false; if (!abierto(E.w)) irMundo(0); };
+const KC = K + "-copia";
+const AD = [
+  ["Recursos (usan el valor de arriba)", [
+    ["Dar panes", () => sumar(numAdm())],
+    ["Dar masa madre", () => { E.ms += Math.floor(numAdm()); }],
+    ["Poner renacimientos totales", () => { E.rb = Math.max(0, Math.floor(numAdm())); }],
+    ["+N de cada producto", () => { const n = Math.floor(numAdm()); M().ed = M().ed.map(x => x + n); }],
+    ["Avanzar N minutos", () => { const s = Math.max(0, numAdm()) * 60; for (let i = 0; i < NM; i++) { const c = cpsW(i); if (c > 0) sumarW(i, c * s); } E.seg += s; }]
+  ]],
+  ["Mundos y renacimientos", [
+    ["Renacer ya (sin requisito)", () => renacer(true)],
+    ["Desbloquear todos los mundos", () => { if (ADM.todos) cerrarTodos(); else ADM.todos = true; }, () => ADM.todos]
+  ]],
+  ["Mejoras y logros", [
+    ["Comprar todas las mejoras de este mundo", () => mejoras(true)],
+    ["Quitar las mejoras de este mundo", () => mejoras(false)],
+    ["Todas las mejoras de masa madre", () => PERK.forEach(p => E.perk[p.id] = 1)],
+    ["Quitar mejoras de masa madre", () => { E.perk = {}; E.gm = 0; }],
+    ["Todos los logros", () => LOG.forEach(l => E.lg[l.id] = 1)],
+    ["Quitar logros", () => { E.lg = {}; }]
+  ]],
+  ["Panes y boosts", [
+    ["Pan dorado", () => mostrarDorado()],
+    ["Pan arcoíris", () => mostrarRaro("r")],
+    ["Pan pirata", () => mostrarRaro("p")],
+    ["Frenesí ×7", () => poner("f", 30)],
+    ["Click ×20", () => poner("c", 15)],
+    ["Arcoíris ×10", () => poner("r", T_ARCO)],
+    ["Pirata", () => poner("p", T_PIRATA)],
+    ["Informático ×5", () => poner("i", T_INFO)],
+    ["Hora de hornear ya", () => saltar(1200)],
+    ["Evento Pan de oro ya", () => saltar(3600)],
+    ["Quitar boosts", () => { buffs = []; }]
+  ]],
+  ["Modo prueba", [
+    ["Compras gratis", () => { ADM.gratis = !ADM.gratis; }, () => ADM.gratis],
+    ...[1, 5, 20, 100].map(v => ["Tiempo ×" + v, () => { ADM.vel = v; }, () => ADM.vel === v])
+  ]],
+  ["Partida", [
+    ["Guardar copia", () => { guardar(); try { localStorage.setItem(KC, JSON.stringify(E)); aviso("Copia guardada"); } catch (e) { aviso("No se pudo guardar la copia"); } }],
+    ["Restaurar copia", () => { try { const g = localStorage.getItem(KC); if (!g) return aviso("No hay copia guardada"); usar(JSON.parse(g)); aviso("Copia restaurada"); } catch (e) { aviso("No se pudo restaurar"); } }],
+    ["Cerrar sesión de administrador", () => { ADM.on = ADM.gratis = false; ADM.vel = 1; cerrarTodos(); $("adm").hidden = true; verAdm(); }]
+  ]]
+];
+function construirAdm() {
+  AD.forEach(([titulo, bs]) => {
+    const sec = document.createElement("div"); sec.className = "adms";
+    sec.innerHTML = '<h3></h3><div class="fila"></div>'; sec.firstChild.textContent = titulo;
+    bs.forEach(([n, f, g]) => {
+      const b = document.createElement("button"); b.textContent = n; b._g = g;
+      b.onclick = () => { f(); pintar(); refrescar(); pintarAdm(); guardar(); };
+      sec.lastChild.appendChild(b);
+    });
+    $("adm-btns").appendChild(sec);
+  });
+}
+function pintarAdm() {
+  document.querySelectorAll("#adm-btns button").forEach(b => { if (b._g) b.setAttribute("aria-pressed", !!b._g()); });
+  const f = [["Mundo", W().ico + " " + W().nom + " · ×" + glob(E.w).toFixed(2) + " global"], ["Eventos y boosts", "×" + evMult().toFixed(2)], ["Producción total", fmtR(cpsTotal()) + " /s"], ["Renacimientos · masa madre", E.rb + " · " + E.ms + " (" + libres() + " libres)"], ["Pide para renacer", fmt(reqRenacer())], ["Panes raros por segundo", "🌈 " + P_ARCO + " · 🏴‍☠️ " + P_PIRATA]];
+  $("adm-info").innerHTML = f.map(([a, b]) => "<div><dt>" + a + "</dt><dd>" + b + "</dd></div>").join("");
+}
+
+/* Bucle principal */
+buffs = (Array.isArray(E.bf) ? E.bf : []).map(b => ({k: b.k, t: +b.t || 0})).filter(b => BN[b.k]);
+const fuera = Math.max(0, (Date.now() - E.ult) / 1000);
+buffs.forEach(b => b.t -= fuera); buffs = buffs.filter(b => b.t > 0);
+const lejos = Math.min(fuera, 28800);
+if (lejos > 60) {
+  let g = 0;
+  MUNDOS.forEach((_, i) => { const c = cpsW(i); if (c > 0) { const x = c * lejos * (hay("noche") ? 1 : .5); sumarW(i, x); g += x; } });
+  if (g > 0) aviso("Mientras no estabas hornearon " + fmt(g) + " panes");
+}
+const hoy = new Date().toISOString().slice(0, 10);
+if (E.dia !== hoy) { const g = cps() * 600 + 100; E.dia = hoy; sumar(g); aviso("Regalo diario: +" + fmt(g) + " panes"); }
+let last = Date.now(), acc = 0;
+setInterval(() => {
+  const now = Date.now(), dt = Math.min((now - last) / 1000, 5) * ADM.vel; last = now;
+  E.seg += dt; anunciar(); buffs.forEach(b => b.t -= dt); buffs = buffs.filter(b => b.t > 0);
+  for (let i = 0; i < NM; i++) { const c = cpsW(i); if (c > 0) sumarW(i, c * dt); }
+  pintar(); acc += dt;
+  if (acc >= 1) { acc = 0; logros(); raros(); pintarSkin(); pintarMundos(); if (!$("p-ren").hidden) pintarRen(); if (!$("p-mas").hidden) pintarStats(); if (!$("adm").hidden && ADM.on) pintarAdm(); }
+}, 100);
+setInterval(guardar, 10000);
+addEventListener("pagehide", guardar);
+document.addEventListener("visibilitychange", () => { if (document.hidden) guardar(); });
+tema(); logros(); pintarSkin(); pintarMundos(); pintarRen(); pintarStats(); pintar(); programar(true);
+</script>
+</body>
+</html>
